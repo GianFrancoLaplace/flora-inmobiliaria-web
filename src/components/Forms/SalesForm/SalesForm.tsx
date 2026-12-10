@@ -4,6 +4,8 @@ import styles from "./SalesForm.module.css";
 import { cactus } from "@/app/(views)/ui/fonts";
 import { useMemo, useState, type FormEvent } from "react";
 
+const WHATSAPP_NUMBER = "5492494208037";
+
 type FormData = {
     name: string;
     tel: string;
@@ -67,43 +69,49 @@ export default function SalesForm() {
         setMessage("");
     };
 
-    const handleSubmit = async (e: FormEvent) => {
+    const buildWhatsAppMessage = (data: FormData): string => {
+        const intents: string[] = [];
+        if (data.wantSell) intents.push("vender");
+        if (data.wantRent) intents.push("alquilar");
+        const intentText = intents.length
+            ? intents.join(" y ")
+            : "vender o alquilar (a definir)";
+
+        return [
+            `Hola Flora, soy ${data.name.trim()}.`,
+            `Me interesa ${intentText} mi propiedad.`,
+            "",
+            `Tipo de propiedad: ${data.propType}`,
+            `Teléfono: ${data.tel.trim()}`,
+            `Email: ${data.email.trim()}`,
+            "",
+            `Comentarios: ${data.coment.trim()}`,
+        ].join("\n");
+    };
+
+    const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
         setMessage("");
         setFormError(null);
 
+        if (!isValid) {
+            setFormError("Completá todos los campos para continuar.");
+            return;
+        }
+
         setIsSubmitting(true);
 
-        try {
-            const response = await fetch("/api/send", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData),
-            });
+        const text = encodeURIComponent(buildWhatsAppMessage(formData));
+        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
 
-            const result = await response.json();
-
-            if (response.ok) {
-                setMessage("¡Listo! Recibimos tu solicitud. Te contactamos a la brevedad.");
-                setFormData({
-                    name: "",
-                    tel: "",
-                    email: "",
-                    propType: "",
-                    coment: "",
-                    wantSell: false,
-                    wantRent: false,
-                });
-            } else {
-                setFormError(
-                    result?.error || "No se pudo enviar. Probá nuevamente en unos minutos."
-                );
-            }
-        } catch {
-            setFormError("Ocurrió un error de red. Revisá tu conexión e intentá nuevamente.");
-        } finally {
-            setIsSubmitting(false);
+        const win = window.open(url, "_blank", "noopener,noreferrer");
+        if (!win) {
+            // Si el navegador bloquea la pestaña nueva, redirigimos en la misma.
+            window.location.href = url;
         }
+
+        setMessage("Te abrimos WhatsApp con tu consulta lista. Solo tenés que enviarla.");
+        setIsSubmitting(false);
     };
 
     return (
@@ -253,7 +261,7 @@ export default function SalesForm() {
                         className={`${styles.submit} ${cactus.className}`}
                         disabled={isSubmitting || !isValid}
                     >
-                        {isSubmitting ? "Enviando..." : "Enviar solicitud"}
+                        {isSubmitting ? "Abriendo WhatsApp..." : "Enviar por WhatsApp"}
                     </button>
                 </form>
             </div>
