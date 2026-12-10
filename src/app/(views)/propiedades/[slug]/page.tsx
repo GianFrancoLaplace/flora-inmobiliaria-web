@@ -1,45 +1,47 @@
 import { notFound } from "next/navigation";
-import { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import type { Metadata } from "next";
 import { getBaseUrl } from "@/lib/baseURL";
 import { PropertySchema } from "@/components/SEO/PropertySchema";
 import TechnicalSheet from "@/components/TechnicalFile/TechnicalSheet";
+import { getProperty } from "@/features/tandilprop/api";
+import {
+	slugToId,
+	flattenSlug,
+	formatPropertyType,
+	formatOperation,
+	formatPrice,
+} from "@/features/tandilprop/format";
 
 type PageProps = {
 	params: Promise<{ slug: string }>;
 };
 
-/**
- * Genera metadata para SEO
-
- */
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
 	const { slug } = await params;
+	const id = slugToId(slug);
 
-	const property = await prisma.property.findFirst({
-		where: { slug },
-		include: {
-			images: {
-				take: 1,
-				orderBy: { position: "asc" },
-			},
-		},
-	});
-
-	if (!property) {
-		return { title: "Propiedad no encontrada" };
+	if (!id) {
+		notFound();
 	}
 
-	const mainImage = property.images[0]?.url;
-	const canonicalUrl = `${getBaseUrl()}/${slug}`;
+	const property = await getProperty(id);
+
+	if (!property) {
+		notFound();
+	}
+
+	const canonicalUrl = `${getBaseUrl()}/propiedades/${flattenSlug(property.slug)}`;
+	const title =
+		property.title ||
+		`${formatPropertyType(property.propertyType)} en ${formatOperation(property.operation)}`;
 
 	return {
-		title: `${property.type} en ${property.category} - ${property.address}`,
+		title,
 		description: property.description?.substring(0, 160) || "",
 		openGraph: {
-			title: `${property.type} - ${property.currency} ${property.price.toLocaleString("es-AR")}`,
+			title: `${title} - ${formatPrice(property.price, property.operation)}`,
 			description: property.description || "",
-			images: mainImage ? [mainImage] : [],
+			images: property.images?.[0] ? [property.images[0]] : [],
 			url: canonicalUrl,
 		},
 		alternates: {
@@ -50,16 +52,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function PropertyPage({ params }: PageProps) {
 	const { slug } = await params;
+	const id = slugToId(slug);
 
-	// Fetch directo de Prisma - Server Component privilege
-	const property = await prisma.property.findFirst({
-		where: { slug },
-		include: {
-			images: {
-				orderBy: { position: "asc" },
-			},
-		},
-	});
+	if (!id) {
+		return notFound();
+	}
+
+	const property = await getProperty(id);
 
 	if (!property) {
 		return notFound();

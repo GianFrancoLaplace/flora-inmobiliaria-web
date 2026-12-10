@@ -253,6 +253,37 @@
     font-weight: 600;
 }
 
+/* Servicios */
+.servicesList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.serviceChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    line-height: 1.2;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 0, 0.25);
+    background: rgba(255, 214, 0, 0.08);
+    color: var(--primary-color-5, #f5f5f5);
+}
+
+.serviceDot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 214, 0, 0.9);
+    flex-shrink: 0;
+}
+
 /* Mapa */
 .mapWrap {
     margin-top: 12px;

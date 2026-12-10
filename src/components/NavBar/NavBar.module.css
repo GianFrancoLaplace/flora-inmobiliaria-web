@@ -1,31 +1,43 @@
-﻿.header {
+.header {
     position: sticky;
     top: 0;
     z-index: 9999;
     width: 100%;
+    isolation: isolate;
+}
+
+.header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    transition: background 160ms ease, box-shadow 160ms ease;
 }
 
 /* Home arriba: negro suave/transparente */
-.headerTransparent {
-    background: rgba(10, 10, 10, 0.28);
+.headerTransparent::before {
+    background: rgba(10, 10, 10, 0.38);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Al scrollear o fuera de home: sÃ³lido */
-.headerSolid {
-    background: rgba(10, 10, 10, 0.72);
+/* Al scrollear o fuera de home: sólido */
+.headerSolid::before {
+    background: rgba(10, 10, 10, 0.82);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.10);
 }
 
-.headerShadow {
+.headerShadow::before {
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
 }
 
 .inner {
+    position: relative;
+    z-index: 1;
     width: min(1200px, 92vw);
     margin: 0 auto;
     height: 72px;
@@ -97,15 +109,25 @@
 /* Dropdown desktop */
 .dropdown {
     position: relative;
+    padding-bottom: 8px;
+    margin-bottom: -8px;
 }
 
 .dropdownTrigger {
     border: none;
     background: transparent;
+    box-shadow: none;
+    margin: 0;
+    height: auto;
+    font-family: inherit;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+}
+
+.dropdownTrigger:hover {
+    box-shadow: none;
 }
 
 .chev {
@@ -119,15 +141,16 @@
 
 .dropdownMenu {
     position: absolute;
-    top: 44px;
+    top: calc(100% + 2px);
     left: 0;
+    z-index: 10000;
     width: 190px;
     padding: 10px;
     border-radius: 16px;
 
-    background: rgba(15, 15, 15, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+    background: rgba(15, 15, 15, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
 
     opacity: 0;
     transform: translateY(-6px);
@@ -160,6 +183,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    margin: 0;
+    box-shadow: none;
     border: 1px solid rgba(255, 255, 255, 0.18);
     background: rgba(0, 0, 0, 0.22);
     color: rgba(255, 255, 255, 0.92);
@@ -172,6 +197,7 @@
 
 .mobileBtn:hover {
     background: rgba(0, 0, 0, 0.35);
+    box-shadow: none;
     transform: translateY(-1px);
 }
 

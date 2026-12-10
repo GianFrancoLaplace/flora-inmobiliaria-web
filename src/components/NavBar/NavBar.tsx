@@ -106,9 +106,8 @@ export default function NavBar() {
 					>
 						<button
 							type="button"
-							className={`${styles.link} ${
-								isActive("/propiedades") ? styles.active : ""
-							} ${styles.dropdownTrigger}`}
+							className={`${styles.link} ${isActive("/propiedades") ? styles.active : ""
+								} ${styles.dropdownTrigger}`}
 							aria-haspopup="menu"
 							aria-expanded={desktopDropdownOpen}
 							onClick={() => setDesktopDropdownOpen((v) => !v)}
@@ -116,16 +115,14 @@ export default function NavBar() {
 							Propiedades{" "}
 							<ChevronDown
 								size={16}
-								className={`${styles.chev} ${
-									desktopDropdownOpen ? styles.chevOpen : ""
-								}`}
+								className={`${styles.chev} ${desktopDropdownOpen ? styles.chevOpen : ""
+									}`}
 							/>
 						</button>
 
 						<div
-							className={`${styles.dropdownMenu} ${
-								desktopDropdownOpen ? styles.dropdownMenuOpen : ""
-							}`}
+							className={`${styles.dropdownMenu} ${desktopDropdownOpen ? styles.dropdownMenuOpen : ""
+								}`}
 							role="menu"
 						>
 							<Link className={styles.dropdownItem} href="/propiedades">
@@ -147,9 +144,8 @@ export default function NavBar() {
 					</div>
 
 					<Link
-						className={`${styles.link} ${
-							isActive("/quiero-vender") ? styles.active : ""
-						}`}
+						className={`${styles.link} ${isActive("/quiero-vender") ? styles.active : ""
+							}`}
 						href="/quiero-vender"
 					>
 						Quiero vender
@@ -231,16 +227,14 @@ export default function NavBar() {
 												<span>Propiedades</span>
 												<ChevronDown
 													size={16}
-													className={`${styles.chev} ${
-														mobileDropdownOpen ? styles.chevOpen : ""
-													}`}
+													className={`${styles.chev} ${mobileDropdownOpen ? styles.chevOpen : ""
+														}`}
 												/>
 											</button>
 
 											<div
-												className={`${styles.drawerSub} ${
-													mobileDropdownOpen ? styles.drawerSubOpen : ""
-												}`}
+												className={`${styles.drawerSub} ${mobileDropdownOpen ? styles.drawerSubOpen : ""
+													}`}
 											>
 												{item.children.map((c) => (
 													<Link
@@ -263,9 +257,8 @@ export default function NavBar() {
 									<Link
 										key={item.href}
 										href={href}
-										className={`${styles.drawerLink} ${
-											isActive(item.href) ? styles.drawerActive : ""
-										}`}
+										className={`${styles.drawerLink} ${isActive(item.href) ? styles.drawerActive : ""
+											}`}
 										onClick={() => setDrawerOpen(false)}
 									>
 										{item.label}

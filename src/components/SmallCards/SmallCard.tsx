@@ -2,41 +2,48 @@ import Image from "next/image";
 import Link from "next/link";
 import { BedDouble, Bath, Car, Maximize2, Building2 } from "lucide-react";
 import styles from "./SmallCard.module.css";
-import type { PropertyWithImages } from "@/types/prisma";
-import { TYPE_LABELS, OPERATION_LABELS, getVisibleSpecs } from "@/utils/propertyUtils";
+import type { PublicProperty } from "@/features/tandilprop/types";
+import {
+	formatPrice,
+	formatPropertyType,
+	formatOperation,
+	flattenSlug,
+} from "@/features/tandilprop/format";
+import { getVisibleSpecs } from "@/utils/propertyUtils";
 
 type Props = {
-	property: PropertyWithImages;
+	property: PublicProperty;
 };
-
-const money = (value: number) =>
-	new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(value);
 
 export default function SmallCard({ property }: Props) {
 	const imageSrc =
-		property.images?.[0]?.url?.trim() ||
+		property.images?.[0]?.trim() ||
 		"/backgrounds/homeBackground.jpg";
 
-	const badge = property.type ? TYPE_LABELS[property.type] : "Propiedad";
-	const pill = property.category ? OPERATION_LABELS[property.category] : "Inmueble";
+	const badge = formatPropertyType(property.propertyType);
+	const pill = formatOperation(property.operation);
 
-	const city = property.city ? `, ${property.city}` : "";
-	const title = `${property.address || "Propiedad"}${city}`;
+	const title =
+		property.title?.trim() ||
+		[property.location?.address, property.location?.city]
+			.filter(Boolean)
+			.join(", ") ||
+		"Propiedad";
 
-	const visibleSpecs = property.type
-		? getVisibleSpecs(property.type, {
-			bedrooms: property.bedrooms,
-			bathrooms: property.bathrooms,
-			garage: property.garage,
-			surface: property.surface,
-			constructedArea: property.constructedArea,
-		})
-		: {};
+	const visibleSpecs = getVisibleSpecs(
+		property.propertyType,
+		property.features
+	);
 
-	const hasSpecs = Object.keys(visibleSpecs).length > 0;
+	const hasSpecs =
+		visibleSpecs.bedrooms != null ||
+		visibleSpecs.bathrooms != null ||
+		visibleSpecs.garage != null ||
+		visibleSpecs.totalSurface != null ||
+		visibleSpecs.coveredSurface != null;
 
 	return (
-		<Link href={`/propiedades/${property.slug}`} className={styles.card}>
+		<Link href={`/propiedades/${flattenSlug(property.slug)}`} className={styles.card}>
 			<div className={styles.media}>
 				<Image
 					src={imageSrc}
@@ -55,7 +62,7 @@ export default function SmallCard({ property }: Props) {
 			<div className={styles.body}>
 				<div className={styles.topRow}>
 					<p className={styles.price}>
-						{property.price ? `${property.currency ?? "USD"} ${money(property.price)}` : "Consultar precio"}
+						{formatPrice(property.price, property.operation)}
 					</p>
 					<span className={styles.pill}>{pill}</span>
 				</div>
@@ -82,16 +89,16 @@ export default function SmallCard({ property }: Props) {
 								{visibleSpecs.garage} garage
 							</span>
 						)}
-						{visibleSpecs.surface != null && (
+						{visibleSpecs.totalSurface != null && (
 							<span className={styles.spec}>
 								<Maximize2 size={14} />
-								{visibleSpecs.surface} m²
+								{visibleSpecs.totalSurface} m²
 							</span>
 						)}
-						{visibleSpecs.constructedArea != null && (
+						{visibleSpecs.coveredSurface != null && (
 							<span className={styles.spec}>
 								<Building2 size={14} />
-								{visibleSpecs.constructedArea} m² cub.
+								{visibleSpecs.coveredSurface} m² cub.
 							</span>
 						)}
 					</div>

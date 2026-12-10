@@ -6,19 +6,17 @@ import HomeF from "@/components/Home/Home";
 import BigCardsGrid from "@/components/BigCards/BigCardsGrid";
 import Link from "next/link";
 
-import { prisma } from "@/lib/prisma";
+import { getLatestProperties } from "@/features/tandilprop/api";
+import type { PublicProperty } from "@/features/tandilprop/types";
 
 export default async function Page() {
-	const properties = await prisma.property.findMany({
-		orderBy: { idProperty: "desc" },
-		take: 3,
-		include: {
-			images: {
-				orderBy: { position: "asc" },
-				take: 1,
-			},
-		},
-	});
+	let properties: PublicProperty[] = [];
+	try {
+		properties = await getLatestProperties(3);
+	} catch (error) {
+		console.error("Error fetching latest properties:", error);
+		properties = [];
+	}
 
 	return (
 		<div className={`${styles.page} ${cactus.className} ${styles.container}`}>

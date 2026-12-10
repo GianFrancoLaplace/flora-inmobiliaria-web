@@ -10,8 +10,6 @@ export default function robots(): MetadataRoute.Robots {
 				userAgent: '*',
 				allow: '/',
 				disallow: [
-					'/administracion/', // NO indexar panel admin
-					'/login/',
 					'/api/',
 					'/form/' // página vacía que vi
 				],

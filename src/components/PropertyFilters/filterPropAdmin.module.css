@@ -1,0 +1,286 @@
+/* Wrapper general */
+.sidebar {
+	width: 100%;
+}
+
+/* Mobile bar (botón abrir + limpiar) */
+.mobileBar {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 12px 14px;
+	border-radius: 14px;
+	background: rgba(255, 255, 255, 0.55);
+	border: 1px solid rgba(0, 0, 0, 0.06);
+	backdrop-filter: blur(10px);
+}
+
+.openBtn {
+	margin: 0;
+	height: auto;
+	box-shadow: none;
+	border: none;
+	cursor: pointer;
+	border-radius: 12px;
+	padding: 10px 14px;
+	font-weight: 600;
+	background: var(--secondary-color-5);
+	color: var(--almost-black);
+	transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.openBtn:hover {
+	opacity: 0.92;
+	transform: translateY(-1px);
+	box-shadow: none;
+}
+
+.clearBtn {
+	margin: 0;
+	height: auto;
+	box-shadow: none;
+	border: 1px solid rgba(0, 0, 0, 0.12);
+	cursor: pointer;
+	border-radius: 12px;
+	padding: 10px 14px;
+	font-weight: 600;
+	background: rgba(255, 255, 255, 0.9);
+	color: var(--almost-black);
+	transition: transform 150ms ease, background 150ms ease;
+}
+
+.clearBtn:hover {
+	background: rgba(255, 255, 255, 1);
+	transform: translateY(-1px);
+	box-shadow: none;
+}
+
+/* Desktop panel */
+.desktopPanel {
+	display: none;
+}
+
+/* Direct panel rendered inside PropertiesClient's mobile drawer */
+.inDrawerPanel {
+	display: block;
+	width: 100%;
+	padding: 14px;
+	border-radius: 16px;
+	background: rgba(255, 255, 255, 0.96);
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	color: var(--almost-black);
+}
+
+/* Panel look premium */
+.panelHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.panelTitle {
+	margin: 0;
+	font-size: 1.05rem;
+	font-weight: 700;
+	color: var(--almost-black);
+}
+
+.clearBtnInline {
+	margin: 0;
+	height: auto;
+	box-shadow: none;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	font-weight: 600;
+	color: rgba(0, 0, 0, 0.65);
+	padding: 8px 10px;
+	border-radius: 10px;
+}
+
+.clearBtnInline:hover {
+	background: rgba(0, 0, 0, 0.04);
+	box-shadow: none;
+}
+
+/* Secciones */
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding-top: 14px;
+}
+
+.sectionTitle {
+	font-weight: 700;
+	color: rgba(0, 0, 0, 0.78);
+	font-size: 0.95rem;
+}
+
+.input {
+	width: 100%;
+	border-radius: 12px;
+	border: 1px solid rgba(0, 0, 0, 0.1);
+	padding: 12px 12px;
+	background: rgba(255, 255, 255, 0.95);
+	color: var(--almost-black);
+	caret-color: var(--almost-black);
+	outline: none;
+	transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.input::placeholder {
+	color: rgba(0, 0, 0, 0.45);
+}
+
+.input:focus {
+	border-color: rgba(255, 214, 0, 0.85);
+	box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.22);
+}
+
+/* Contenedor de toggles */
+.toggles {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.togglesRow {
+	display: flex;
+	gap: 10px;
+}
+
+/* Chips de selección única (Dormitorios: 1, 2, 3+) */
+.chipsRow {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.chipBtn {
+	margin: 0;
+	height: 44px;
+	box-shadow: none;
+	border-radius: var(--radius-l, 10px);
+	border: 1.5px solid transparent;
+	background-color: var(--primary-color-5, #353535);
+	color: var(--secondary-color-1, #fffef9);
+	font-size: var(--text-base, 1rem);
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.chipBtn:hover {
+	background-color: var(--primary-color-4, #626262);
+	box-shadow: none;
+}
+
+.chipBtnActive {
+	background-color: var(--secondary-color-5, #ffdc2b);
+	color: var(--almost-black, #202020);
+	border-color: rgba(0, 0, 0, 0.12);
+	font-weight: 700;
+}
+
+.chipBtnActive:hover {
+	background-color: var(--secondary-color-4, #fada4d);
+}
+
+/* Mobile drawer */
+.overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.45);
+	backdrop-filter: blur(4px);
+	z-index: 9999;
+	display: grid;
+	align-items: end;
+}
+
+.drawer {
+	width: 100%;
+	background: rgba(255, 255, 255, 0.96);
+	border-radius: 18px 18px 0 0;
+	border: 1px solid rgba(255, 255, 255, 0.2);
+	padding: 14px;
+	max-height: 86vh;
+	overflow: auto;
+}
+
+.drawerHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-bottom: 10px;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+	margin-bottom: 6px;
+}
+
+.closeBtn {
+	margin: 0;
+	box-shadow: none;
+	border: none;
+	background: rgba(0, 0, 0, 0.06);
+	color: var(--almost-black);
+	cursor: pointer;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	font-size: 16px;
+}
+
+.closeBtn:hover {
+	background: rgba(0, 0, 0, 0.1);
+	box-shadow: none;
+}
+
+.drawerFooter {
+	display: flex;
+	gap: 10px;
+	padding-top: 14px;
+}
+
+.applyBtn {
+	margin: 0;
+	height: auto;
+	box-shadow: none;
+	flex: 1;
+	border: none;
+	cursor: pointer;
+	border-radius: 12px;
+	padding: 12px 14px;
+	font-weight: 800;
+	background: var(--secondary-color-5);
+	color: var(--almost-black);
+	transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.applyBtn:hover {
+	opacity: 0.92;
+	transform: translateY(-1px);
+	box-shadow: none;
+}
+
+/* Desktop: sticky sidebar */
+@media (min-width: 1024px) {
+	.mobileBar {
+		display: none;
+	}
+
+	.desktopPanel {
+		display: block;
+		position: sticky;
+		top: 110px;
+		padding: 14px;
+		border-radius: 18px;
+		background: rgba(255, 255, 255, 0.7);
+		border: 1px solid rgba(0, 0, 0, 0.06);
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+		backdrop-filter: blur(12px);
+	}
+}
