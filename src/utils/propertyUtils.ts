@@ -1,65 +1,76 @@
-import { PropertyTypeEnum, OperationEnum } from "@prisma/client";
+import type { PropertyFeatures } from "@/features/tandilprop/types";
+import {
+  TYPE_LABELS,
+  OPERATION_LABELS,
+  formatPropertyType,
+  formatOperation,
+} from "@/features/tandilprop/format";
 
-export const TYPE_LABELS: Record<PropertyTypeEnum, string> = {
-	casa: "Casa",
-	departamento: "Departamento",
-	campo: "Campo",
-	local_comercial: "Local comercial",
-	lote: "Lote",
+export {
+  TYPE_LABELS,
+  OPERATION_LABELS,
+  formatPropertyType,
+  formatOperation,
 };
 
-export const OPERATION_LABELS: Record<OperationEnum, string> = {
-	alquiler: "Alquiler",
-	venta: "Venta",
-};
+type VisibleSpecKey =
+  | "bedrooms"
+  | "bathrooms"
+  | "garage"
+  | "totalSurface"
+  | "coveredSurface";
 
-type SpecInput = {
-	bedrooms?: number | null;
-	bathrooms?: number | null;
-	garage?: number | null;
-	surface?: number | null;
-	constructedArea?: number | null;
-};
+type VisibleSpecs = Partial<Pick<PropertyFeatures, VisibleSpecKey>>;
 
-type SpecKey = keyof SpecInput;
+const DEFAULT_SPEC_KEYS: VisibleSpecKey[] = [
+  "bedrooms",
+  "bathrooms",
+  "garage",
+  "totalSurface",
+  "coveredSurface",
+];
 
-const SPECS_BY_TYPE: Record<PropertyTypeEnum, SpecKey[]> = {
-	casa: ["bedrooms", "bathrooms", "garage", "surface"],
-	departamento: ["bedrooms", "bathrooms", "garage", "surface"],
-	campo: ["surface", "constructedArea"],
-	local_comercial: ["surface", "constructedArea"],
-	lote: ["surface"],
+const SPECS_BY_TYPE: Record<string, VisibleSpecKey[]> = {
+  casa: ["bedrooms", "bathrooms", "garage", "totalSurface"],
+  departamento: ["bedrooms", "bathrooms", "garage", "totalSurface"],
+  cabanas_hoteles_otros: ["bedrooms", "bathrooms", "garage", "totalSurface"],
+  campo: ["totalSurface", "coveredSurface"],
+  local_comercial: ["totalSurface", "coveredSurface"],
+  galpon: ["totalSurface", "coveredSurface"],
+  lote: ["totalSurface"],
 };
 
 export function getVisibleSpecs(
-	type: PropertyTypeEnum,
-	input: SpecInput
-): Partial<SpecInput> {
-	const keys = SPECS_BY_TYPE[type];
-	const result: Partial<SpecInput> = {};
+  type: string,
+  features?: PropertyFeatures | null
+): VisibleSpecs {
+  if (!features) return {};
 
-	for (const key of keys) {
-		const value = input[key];
-		if (value != null && value > 0) {
-			result[key] = value;
-		}
-	}
+  const keys = SPECS_BY_TYPE[type] ?? DEFAULT_SPEC_KEYS;
+  const result: VisibleSpecs = {};
 
-	return result;
+  for (const key of keys) {
+    const value = features[key];
+    if (value != null && value > 0) {
+      result[key] = value;
+    }
+  }
+
+  return result;
 }
 
 export function buildSpecsLine(
-	type: PropertyTypeEnum,
-	input: SpecInput
+  type: string,
+  features?: PropertyFeatures | null
 ): string {
-	const specs = getVisibleSpecs(type, input);
-	const parts: string[] = [];
+  const specs = getVisibleSpecs(type, features);
+  const parts: string[] = [];
 
-	if (specs.bedrooms) parts.push(`${specs.bedrooms} dorm.`);
-	if (specs.bathrooms) parts.push(`${specs.bathrooms} baños`);
-	if (specs.garage) parts.push(`${specs.garage} garage`);
-	if (specs.surface) parts.push(`${specs.surface} m²`);
-	if (specs.constructedArea) parts.push(`${specs.constructedArea} m² cubiertos`);
+  if (specs.bedrooms) parts.push(`${specs.bedrooms} dorm.`);
+  if (specs.bathrooms) parts.push(`${specs.bathrooms} baños`);
+  if (specs.garage) parts.push(`${specs.garage} garage`);
+  if (specs.totalSurface) parts.push(`${specs.totalSurface} m²`);
+  if (specs.coveredSurface) parts.push(`${specs.coveredSurface} m² cubiertos`);
 
-	return parts.join(" · ");
+  return parts.join(" · ");
 }

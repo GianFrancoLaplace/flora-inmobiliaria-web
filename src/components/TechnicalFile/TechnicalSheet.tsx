@@ -4,32 +4,52 @@ import { cactus } from "@/app/(views)/ui/fonts";
 import ContactInformation from "@/components/features/ContactInformation/ContactInformation";
 import PropertyCarousel from "./Carrousel/PropertyCarrousel";
 import PropertyItem from "./PropertiesItem";
-import type { PropertyWithImages } from "@/types/prisma";
+import type { PublicProperty } from "@/features/tandilprop/types";
+import {
+	formatOperation,
+	formatPrice,
+	formatPropertyType,
+	humanizeSnakeCase,
+} from "@/features/tandilprop/format";
 
 type PropertyViewProps = {
-	property: PropertyWithImages;
+	property: PublicProperty;
 };
 
 export default function TechnicalSheet({ property }: PropertyViewProps) {
-	const operationLabels: Record<string, string> = {
-		alquiler: "Alquiler",
-		venta: "Venta",
-	};
+	const locationDisplay = [property.location?.address, property.location?.city]
+		.filter(Boolean)
+		.join(", ");
 
-	const typeLabels: Record<string, string> = {
-		casa: "Casa",
-		departamento: "Departamento",
-		campo: "Campo",
-		local_comercial: "Local Comercial",
-		lote: "Lote",
-	};
+	const headingTitle = property.title || locationDisplay || "Propiedad";
 
-	const encodedAddress = encodeURIComponent(
-		property.address || "Tandil, Buenos Aires, Argentina"
-	);
+	const opLabel = formatOperation(property.operation);
+	const typeLabel = formatPropertyType(property.propertyType);
+	const formattedPrice = formatPrice(property.price, property.operation);
 
-	const opLabel = operationLabels[property.category] ?? property.category;
-	const typeLabel = typeLabels[property.type] ?? property.type;
+	const age = property.age ?? property.features?.age;
+	const services = (property.services ?? [])
+		.map((s) => s?.trim())
+		.filter((s): s is string => Boolean(s));
+
+	const coords = property.location?.coordinates;
+	const hasCoords =
+		coords?.lat != null &&
+		coords?.lng != null &&
+		Number.isFinite(coords.lat) &&
+		Number.isFinite(coords.lng);
+
+	const mapQuery = hasCoords
+		? `${coords.lat},${coords.lng}`
+		: encodeURIComponent(
+				[
+					property.location?.address,
+					property.location?.city || "Tandil",
+					"Buenos Aires, Argentina",
+				]
+					.filter(Boolean)
+					.join(", ")
+			);
 
 	return (
 		<div className={styles.page}>
@@ -47,13 +67,13 @@ export default function TechnicalSheet({ property }: PropertyViewProps) {
 
 					<div className={styles.heroRow}>
 						<div className={styles.heroText}>
-							<h1 className={styles.title}>{property.address}</h1>
+							<h1 className={styles.title}>{headingTitle}</h1>
 
 							<div className={styles.metaRow}>
 								<span className={styles.badge}>{opLabel}</span>
 								<span className={styles.badgeMuted}>{typeLabel}</span>
-								{property.ubication ? (
-									<span className={styles.metaMuted}>{property.ubication}</span>
+								{locationDisplay ? (
+									<span className={styles.metaMuted}>{locationDisplay}</span>
 								) : null}
 							</div>
 						</div>
@@ -61,9 +81,7 @@ export default function TechnicalSheet({ property }: PropertyViewProps) {
 						<div className={styles.priceDesktop}>
 							<div className={styles.priceBox}>
 								<p className={styles.priceLabel}>Precio</p>
-								<p className={styles.priceValue}>
-									{property.currency} {property.price.toLocaleString("es-AR")}
-								</p>
+								<p className={styles.priceValue}>{formattedPrice}</p>
 
 								<Link
 									href="https://wa.me/2494208037"
@@ -85,7 +103,7 @@ export default function TechnicalSheet({ property }: PropertyViewProps) {
 			<div className={styles.container}>
 				{/* Media */}
 				<div className={styles.media}>
-					<PropertyCarousel images={property.images} />
+					<PropertyCarousel images={property.images} title={headingTitle} />
 				</div>
 
 				{/* Layout 2 columnas */}
@@ -96,9 +114,7 @@ export default function TechnicalSheet({ property }: PropertyViewProps) {
 						<div className={styles.priceMobile}>
 							<div className={styles.priceBox}>
 								<p className={styles.priceLabel}>Precio</p>
-								<p className={styles.priceValue}>
-									{property.currency} {property.price.toLocaleString("es-AR")}
-								</p>
+								<p className={styles.priceValue}>{formattedPrice}</p>
 								<Link
 									href="https://wa.me/2494208037"
 									className={`${styles.ctaBtn} ${cactus.className}`}
@@ -122,67 +138,106 @@ export default function TechnicalSheet({ property }: PropertyViewProps) {
 							<h2 className={styles.sectionTitle}>Ficha técnica</h2>
 
 							<div className={styles.featuresGrid}>
-								{property.surface ? (
+								{property.features?.totalSurface ? (
 									<PropertyItem
 										imgSrc="/icons/sup.png"
-										label="Superficie"
-										value={`${property.surface} m²`}
+										label="Sup. total"
+										value={`${property.features.totalSurface} m²`}
 									/>
 								) : null}
 
-								{property.constructedArea ? (
+								{property.features?.coveredSurface ? (
 									<PropertyItem
-										imgSrc="/icons/subCub.png"
+										imgSrc="/icons/supCub.png"
 										label="Sup. cubierta"
-										value={`${property.constructedArea} m²`}
+										value={`${property.features.coveredSurface} m²`}
 									/>
 								) : null}
 
-								{property.bedrooms ? (
+								{property.features?.rooms ? (
+									<PropertyItem
+										imgSrc="/icons/ambiente.png"
+										label="Ambientes"
+										value={property.features.rooms}
+									/>
+								) : null}
+
+								{property.features?.bedrooms ? (
 									<PropertyItem
 										imgSrc="/icons/dorms.png"
 										label="Dormitorios"
-										value={property.bedrooms}
+										value={property.features.bedrooms}
 									/>
 								) : null}
 
-								{property.bathrooms ? (
+								{property.features?.bathrooms ? (
 									<PropertyItem
 										imgSrc="/icons/banos.png"
 										label="Baños"
-										value={property.bathrooms}
+										value={property.features.bathrooms}
 									/>
 								) : null}
 
-								{property.garage ? (
+								{property.features?.garage ? (
 									<PropertyItem
 										imgSrc="/icons/cochera.png"
 										label="Cocheras"
-										value={property.garage}
+										value={property.features.garage}
 									/>
 								) : null}
 
-								{property.floors ? (
+								{property.condition?.trim() ? (
 									<PropertyItem
-										imgSrc="/icons/plantas.png"
-										label="Plantas"
-										value={property.floors}
+										imgSrc="/icons/estado.png"
+										label="Estado"
+										value={humanizeSnakeCase(property.condition)}
+									/>
+								) : null}
+
+								{age != null ? (
+									<PropertyItem
+										imgSrc="/icons/antiguedad.png"
+										label="Antigüedad"
+										value={age === 0 ? "A estrenar" : `${age} años`}
+									/>
+								) : null}
+
+								{typeof property.isMortgageEligible === "boolean" ? (
+									<PropertyItem
+										imgSrc="/icons/cobertura.png"
+										label="Apto crédito"
+										value={property.isMortgageEligible ? "Sí" : "No"}
 									/>
 								) : null}
 							</div>
 						</section>
 
+						{/* Servicios */}
+						{services.length > 0 ? (
+							<section className={styles.sectionCard}>
+								<h2 className={styles.sectionTitle}>Servicios</h2>
+								<ul className={styles.servicesList}>
+									{services.map((service, idx) => (
+										<li key={`${service}-${idx}`} className={styles.serviceChip}>
+											<span className={styles.serviceDot} aria-hidden="true" />
+											{humanizeSnakeCase(service)}
+										</li>
+									))}
+								</ul>
+							</section>
+						) : null}
+
 						{/* Ubicación */}
 						<section className={styles.sectionCard}>
 							<h2 className={styles.sectionTitle}>Ubicación</h2>
-							{property.ubication ? (
-								<p className={styles.bodyText}>{property.ubication}</p>
+							{locationDisplay ? (
+								<p className={styles.bodyText}>{locationDisplay}</p>
 							) : null}
 
 							<div className={styles.mapWrap}>
 								<iframe
 									title="Mapa de ubicación"
-									src={`https://www.google.com/maps?q=${encodedAddress}&output=embed`}
+									src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
 									loading="lazy"
 									referrerPolicy="no-referrer-when-downgrade"
 								/>
@@ -194,9 +249,7 @@ export default function TechnicalSheet({ property }: PropertyViewProps) {
 					<aside className={styles.aside}>
 						<div className={styles.stickyBox}>
 							<p className={styles.priceLabel}>Precio</p>
-							<p className={styles.priceValue}>
-								{property.currency} {property.price.toLocaleString("es-AR")}
-							</p>
+							<p className={styles.priceValue}>{formattedPrice}</p>
 
 							<Link
 								href="https://wa.me/2494208037"

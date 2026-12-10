@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import './(views)/ui/globals.css';
-import { cactus } from "@/app/(views)/ui/fonts";
+import { cactus, jakarta } from "@/app/(views)/ui/fonts";
 import NavBar from "@/components/NavBar/NavBar";
 import Footer from "@/components/Footer/Footer";
 import WhatsAppRedirection from "@/components/WhatsAppRedirection/WhatsAppRedirection";
@@ -115,8 +115,8 @@ export default function RootLayout({
 	};
 
 	return (
-		<html lang="es" style={{ colorScheme: "dark" }}>
-		<body className={`${cactus.className}`}>
+		<html lang="es" className={`${jakarta.variable} ${cactus.variable}`} style={{ colorScheme: "light" }}>
+		<body className={jakarta.className}>
 		{/* Script JSON-LD inyectado correctamente en el body */}
 		<script
 			type="application/ld+json"

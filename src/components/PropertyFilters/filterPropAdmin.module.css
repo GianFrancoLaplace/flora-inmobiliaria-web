@@ -1,0 +1,291 @@
+/* Horizontal top filter bar (TandilProp-style) */
+.topBar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px 14px;
+	width: 100%;
+}
+
+/* Stacked layout inside mobile drawer */
+.drawerLayout {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: 100%;
+}
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.priceGroup {
+	flex: 1 1 280px;
+}
+
+.label {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--ink-muted);
+}
+
+/* Segmented control (Operación, Dormitorios) */
+.segmented {
+	display: inline-flex;
+	align-items: center;
+	background: var(--surface-canvas);
+	border: 1px solid var(--border-subtle);
+	border-radius: 10px;
+	padding: 3px;
+	gap: 2px;
+	height: 40px;
+}
+
+.drawerLayout .segmented {
+	width: 100%;
+}
+
+.segBtn {
+	flex: 1;
+	height: 32px;
+	padding: 0 12px;
+	border: none;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--ink-secondary);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.bedBtn {
+	min-width: 40px;
+	padding: 0 10px;
+}
+
+.segBtn:hover {
+	color: var(--ink-primary);
+	background: rgba(255, 255, 255, 0.7);
+}
+
+.segBtnActive {
+	background: var(--cadmium);
+	color: var(--ink-primary);
+	font-weight: 700;
+	box-shadow: 0 2px 6px rgba(245, 196, 0, 0.28);
+}
+
+.segBtnActive:hover {
+	background: var(--cadmium-deep);
+	color: var(--ink-primary);
+}
+
+/* Select (Tipo de inmueble) */
+.select {
+	height: 40px;
+	min-width: 175px;
+	padding: 0 32px 0 12px;
+	border-radius: 10px;
+	border: 1px solid var(--border-subtle);
+	background-color: var(--surface-canvas);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 10px center;
+	appearance: none;
+	-webkit-appearance: none;
+	color: var(--ink-primary);
+	font-size: 13.5px;
+	font-weight: 600;
+	font-family: inherit;
+	cursor: pointer;
+	outline: none;
+	transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.drawerLayout .select {
+	width: 100%;
+}
+
+.select:hover {
+	border-color: var(--border-strong);
+	background-color: #ffffff;
+}
+
+.select:focus {
+	background-color: #ffffff;
+	border-color: var(--cadmium);
+	box-shadow: 0 0 0 3px var(--cadmium-soft);
+}
+
+/* Price range + currency */
+.priceControls {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.currencyToggle {
+	display: inline-flex;
+	background: var(--surface-canvas);
+	border: 1px solid var(--border-subtle);
+	border-radius: 10px;
+	padding: 3px;
+	gap: 2px;
+	height: 40px;
+	flex-shrink: 0;
+}
+
+.currBtn {
+	height: 32px;
+	padding: 0 9px;
+	border: none;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--ink-muted);
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 150ms ease, color 150ms ease;
+}
+
+.currBtn:hover {
+	color: var(--ink-primary);
+}
+
+.currBtnActive {
+	background: var(--ink-primary);
+	color: #ffffff;
+}
+
+.currBtnActive:hover {
+	background: var(--ink-primary);
+	color: #ffffff;
+}
+
+.input {
+	height: 40px;
+	width: 100%;
+	min-width: 84px;
+	flex: 1;
+	border-radius: 10px;
+	border: 1px solid var(--border-subtle);
+	padding: 0 10px;
+	background: var(--surface-canvas);
+	color: var(--ink-primary);
+	caret-color: var(--ink-primary);
+	font-size: 13.5px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	outline: none;
+	transition: box-shadow 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.input::placeholder {
+	color: var(--ink-subtle);
+}
+
+.input:focus {
+	background: #ffffff;
+	border-color: var(--cadmium);
+	box-shadow: 0 0 0 3px var(--cadmium-soft);
+}
+
+.rangeDash {
+	color: var(--ink-subtle);
+	font-size: 13px;
+	flex-shrink: 0;
+}
+
+/* Cochera pill toggle */
+.togglePill {
+	height: 40px;
+	padding: 0 14px;
+	border-radius: 10px;
+	border: 1px solid var(--border-subtle);
+	background: var(--surface-canvas);
+	color: var(--ink-secondary);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	white-space: nowrap;
+	transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.drawerLayout .togglePill {
+	width: 100%;
+}
+
+.togglePill:hover {
+	background: #ffffff;
+	border-color: var(--border-strong);
+	color: var(--ink-primary);
+}
+
+.togglePillActive {
+	background: var(--cadmium);
+	border-color: var(--cadmium);
+	color: var(--ink-primary);
+	font-weight: 700;
+	box-shadow: 0 2px 8px rgba(245, 196, 0, 0.28);
+}
+
+.togglePillActive:hover {
+	background: var(--cadmium-deep);
+	border-color: var(--cadmium-deep);
+}
+
+/* Clear button */
+.actionsGroup {
+	display: flex;
+	align-items: flex-end;
+	margin-left: auto;
+}
+
+.drawerLayout .actionsGroup {
+	margin-left: 0;
+	padding-top: 4px;
+}
+
+.clearBtn {
+	height: 40px;
+	padding: 0 14px;
+	border-radius: 10px;
+	border: 1px solid var(--border-subtle);
+	background: #ffffff;
+	color: var(--ink-secondary);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	white-space: nowrap;
+	transition: background 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+
+.drawerLayout .clearBtn {
+	width: 100%;
+}
+
+.clearBtn:hover:not(:disabled) {
+	background: var(--surface-canvas);
+	border-color: var(--ink-primary);
+	color: var(--ink-primary);
+}
+
+.clearBtn:disabled {
+	opacity: 0.42;
+	cursor: not-allowed;
+}

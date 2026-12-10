@@ -1,48 +1,58 @@
-import { getBaseUrl } from '@/lib/baseURL'
-import { MetadataRoute } from "next";
+import { getBaseUrl } from "@/lib/baseURL";
+import type { MetadataRoute } from "next";
+import { getProperties } from "@/features/tandilprop/api";
+import { flattenSlug } from "@/features/tandilprop/format";
+import type { PublicProperty } from "@/features/tandilprop/types";
 
-export const dynamic = 'force-dynamic'
+export const dynamic = "force-dynamic";
 
-async function getAllPropertyIds(): Promise<string[]> {
+async function getAllProperties(): Promise<PublicProperty[]> {
+	const properties: PublicProperty[] = [];
+
 	try {
-		const response = await fetch(`${getBaseUrl()}/api/properties`, {
-			cache: 'no-store' // Siempre fresh data para sitemap
-		})
+		let page = 1;
+		let totalPages = 1;
 
-		if (!response.ok) return []
+		while (page <= totalPages) {
+			const response = await getProperties({ page, pageSize: 50 });
+			properties.push(...response.items);
+			totalPages = response.pagination.totalPages;
 
-		const properties = await response.json()
-		return properties.map((p: any) => p.id)
+			if (!response.items.length || totalPages <= 0) {
+				break;
+			}
+
+			page += 1;
+		}
 	} catch (error) {
-		console.error('Error fetching properties for sitemap:', error)
-		return []
+		console.error("Error fetching properties for sitemap:", error);
 	}
+
+	return properties;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const baseUrl = process.env.NEXT_PUBLIC_BASE_URL
+	const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || getBaseUrl()).replace(/\/+$/, "");
 
-	// Páginas estáticas
-	const staticRoutes = [
-		'',
-		'/nosotros',
-		'/propiedades',
-		'/quiero-vender'
+	const staticRoutes: MetadataRoute.Sitemap = [
+		"",
+		"/nosotros",
+		"/propiedades",
+		"/quiero-vender",
 	].map((route) => ({
 		url: `${baseUrl}${route}`,
 		lastModified: new Date().toISOString(),
-		changeFrequency: 'weekly' as const,
-		priority: route === '' ? 1 : 0.8,
-	}))
+		changeFrequency: "weekly" as const,
+		priority: route === "" ? 1 : 0.8,
+	}));
 
-	// Páginas dinámicas de propiedades
-	const propertyIds = await getAllPropertyIds()
-	const propertyRoutes = propertyIds.map((id) => ({
-		url: `${baseUrl}/propiedades/ficha/${id}`,
-		lastModified: new Date().toISOString(),
-		changeFrequency: 'daily' as const,
+	const properties = await getAllProperties();
+	const propertyRoutes: MetadataRoute.Sitemap = properties.map((property) => ({
+		url: `${baseUrl}/propiedades/${flattenSlug(property.slug)}`,
+		lastModified: property.publishedAt || new Date().toISOString(),
+		changeFrequency: "daily" as const,
 		priority: 0.9,
-	}))
+	}));
 
-	return [...staticRoutes, ...propertyRoutes]
+	return [...staticRoutes, ...propertyRoutes];
 }

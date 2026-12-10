@@ -3,32 +3,17 @@
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./BigCard.module.css";
-import { PropertyTypeEnum, OperationEnum } from "@prisma/client";
-import { CurrencyEnum } from "@/types/prisma";
-import { TYPE_LABELS, OPERATION_LABELS, buildSpecsLine } from "@/utils/propertyUtils";
-
-type Img = { url?: string | null; isMain?: boolean | null };
-
-type PropertyLike = {
-	idProperty?: number;
-	id?: number;
-	slug?: string | null;
-	price?: number | null;
-	currency?: CurrencyEnum | null;
-	category?: OperationEnum | null;
-	type?: PropertyTypeEnum | null;
-	address?: string | null;
-	city?: string | null;
-	bedrooms?: number | null;
-	bathrooms?: number | null;
-	garage?: number | null;
-	surface?: number | null;
-	constructedArea?: number | null;
-	images?: Img[] | null;
-};
+import type { PublicProperty } from "@/features/tandilprop/types";
+import {
+	formatPrice,
+	formatPropertyType,
+	formatOperation,
+	flattenSlug,
+} from "@/features/tandilprop/format";
+import { buildSpecsLine } from "@/utils/propertyUtils";
 
 type Props = {
-	property: PropertyLike;
+	property: PublicProperty;
 	label?: string;
 };
 
@@ -36,37 +21,26 @@ export default function BigCard({ property, label }: Props) {
 	if (!property) return null;
 
 	const firstImg =
-		property.images?.find((i) => i?.isMain)?.url ||
-		property.images?.[0]?.url ||
-		"/backgrounds/notImage.jpg";
+		property.images?.[0]?.trim() || "/backgrounds/notImage.jpg";
 
-	const href =
-		property.slug
-			? `/propiedades/${property.slug}`
-			: `/propiedades/ficha/${property.idProperty ?? property.id ?? ""}`;
+	const href = `/propiedades/${flattenSlug(property.slug)}`;
 
-	const price = property.price ?? 0;
-	const currency = property.currency ?? CurrencyEnum.USD;
-	const addressLine = [property.address, property.city].filter(Boolean).join(", ");
+	const addressLine =
+		property.title?.trim() ||
+		[property.location?.address, property.location?.city]
+			.filter(Boolean)
+			.join(", ") ||
+		"Tandil";
 
 	// Badge: label externo tiene prioridad, si no hay muestra el tipo
-	const badgeText = label ?? (property.type ? TYPE_LABELS[property.type] : null);
+	const badgeText = label ?? formatPropertyType(property.propertyType);
 
-	// Operación formateada
-	const operationText = property.category
-		? OPERATION_LABELS[property.category]
-		: "Operación";
+	// Precio y operación formateados
+	const priceText = formatPrice(property.price, property.operation);
+	const operationText = formatOperation(property.operation);
 
 	// Specs
-	const specsLine = property.type
-		? buildSpecsLine(property.type, {
-			bedrooms: property.bedrooms,
-			bathrooms: property.bathrooms,
-			garage: property.garage,
-			surface: property.surface,
-			constructedArea: property.constructedArea,
-		})
-		: "";
+	const specsLine = buildSpecsLine(property.propertyType, property.features);
 
 	return (
 		<Link href={href} className={styles.page} aria-label="Ver propiedad">
@@ -75,7 +49,7 @@ export default function BigCard({ property, label }: Props) {
 			<div className={styles.imageWrap}>
 				<Image
 					src={firstImg}
-					alt={addressLine || "Propiedad"}
+					alt={addressLine}
 					fill
 					sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
 					className={styles.cardBackground}
@@ -86,13 +60,13 @@ export default function BigCard({ property, label }: Props) {
 			<div className={styles.detailsProperties}>
 				<div className={styles.rowTop}>
 					<h3 className={styles.price}>
-						{currency} {price.toLocaleString("es-AR")}{" "}
+						{priceText}{" "}
 						<span className={styles.sep}>|</span>{" "}
 						{operationText}
 					</h3>
 				</div>
 
-				<p className={styles.address}>{addressLine || "Tandil"}</p>
+				<p className={styles.address}>{addressLine}</p>
 
 				{specsLine && (
 					<p className={styles.specs}>{specsLine}</p>

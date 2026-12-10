@@ -1,9 +1,9 @@
 import styles from "./SmallCardsGrid.module.css";
 import SmallCard from "./SmallCard";
-import type { PropertyWithImages } from "@/types/prisma";
+import type { PublicProperty } from "@/features/tandilprop/types";
 
 type Props = {
-	properties: PropertyWithImages[];
+	properties: PublicProperty[];
 };
 
 export default function SmallCardsGrid({ properties }: Props) {
@@ -14,7 +14,7 @@ export default function SmallCardsGrid({ properties }: Props) {
 	return (
 		<div className={styles.grid}>
 			{properties.map((property) => (
-				<SmallCard key={property.idProperty} property={property} />
+				<SmallCard key={property.id} property={property} />
 			))}
 		</div>
 	);

@@ -3,15 +3,18 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./CarrouselFotos.module.css";
-import type { ImageDbModel } from "@/types/prisma";
 
 type PropertyCarouselProps = {
-	images: ImageDbModel[];
+	images: string[];
+	title?: string;
 };
 
-export default function PropertyCarousel({ images }: PropertyCarouselProps) {
+export default function PropertyCarousel({ images, title }: PropertyCarouselProps) {
 	const normalized = useMemo(
-		() => (images ?? []).filter((img) => (img.url ?? "").trim().length > 0),
+		() =>
+			(images ?? [])
+				.map((u) => u?.trim())
+				.filter((u): u is string => Boolean(u)),
 		[images]
 	);
 
@@ -20,6 +23,12 @@ export default function PropertyCarousel({ images }: PropertyCarouselProps) {
 	const [loaded, setLoaded] = useState(false);
 
 	const startX = useRef<number | null>(null);
+
+	useEffect(() => {
+		if (currentIndex >= normalized.length && currentIndex !== 0) {
+			setCurrentIndex(0);
+		}
+	}, [currentIndex, normalized.length]);
 
 	useEffect(() => setLoaded(false), [currentIndex]);
 
@@ -37,12 +46,14 @@ export default function PropertyCarousel({ images }: PropertyCarouselProps) {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [hasImages, normalized.length]);
 
+	const safeIndex = hasImages && currentIndex < normalized.length ? currentIndex : 0;
+
 	const src = hasImages
-		? normalized[currentIndex].url!.trim()
+		? normalized[safeIndex]
 		: "/backgrounds/homeBackground.jpg";
 
 	const alt = hasImages
-		? normalized[currentIndex].alt_text || "Imagen de propiedad"
+		? `${title || "Propiedad"} - Imagen ${safeIndex + 1}`
 		: "Imagen por defecto";
 
 	return (
@@ -62,14 +73,14 @@ export default function PropertyCarousel({ images }: PropertyCarouselProps) {
 			<div className={styles.frame}>
 				<div className={`${styles.skeleton} ${loaded ? styles.skeletonHidden : ""}`} />
 				<Image
-					key={hasImages ? normalized[currentIndex].idImage : "default"}
+					key={`${src}-${safeIndex}`}
 					src={src}
 					alt={alt}
 					fill
 					priority
 					sizes="(max-width: 768px) 100vw, 1120px"
 					className={`${styles.image} ${loaded ? styles.imageActive : ""}`}
-					onLoadingComplete={() => setLoaded(true)}
+					onLoad={() => setLoaded(true)}
 				/>
 				<div className={styles.overlay} aria-hidden />
 			</div>
@@ -86,20 +97,20 @@ export default function PropertyCarousel({ images }: PropertyCarouselProps) {
 					</div>
 
 					<div className={styles.dots} aria-label="Indicadores de imágenes">
-						{normalized.map((img, idx) => (
+						{normalized.map((_, idx) => (
 							<button
-								key={img.idImage}
+								key={idx}
 								type="button"
-								className={`${styles.dot} ${idx === currentIndex ? styles.dotActive : ""}`}
+								className={`${styles.dot} ${idx === safeIndex ? styles.dotActive : ""}`}
 								onClick={() => setCurrentIndex(idx)}
 								aria-label={`Ir a imagen ${idx + 1}`}
-								aria-current={idx === currentIndex ? "true" : "false"}
+								aria-current={idx === safeIndex ? "true" : "false"}
 							/>
 						))}
 					</div>
 
 					<div className={styles.counter} aria-label="Contador de imágenes">
-						{currentIndex + 1} / {normalized.length}
+						{safeIndex + 1} / {normalized.length}
 					</div>
 				</>
 			)}

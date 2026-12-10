@@ -1,16 +1,22 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(request: Request) {
     try {
+        const apiKey = process.env.RESEND_API_KEY;
+        if (!apiKey) {
+            return NextResponse.json(
+                { error: 'Configuración de correo no disponible (RESEND_API_KEY).' },
+                { status: 500 }
+            );
+        }
+
+        const resend = new Resend(apiKey);
         const body = await request.json();
         const { name, tel, email, propType, coment } = body;
 
         const { data, error } = await resend.emails.send({
-            // 1. USA ESTA DIRECCIÓN 'FROM' PARA DESARROLLO
-            from: 'onboarding@resend.dev',
+            from: process.env.EMAIL_FROM || 'onboarding@resend.dev',
 
             // 2. ENVÍA EL CORREO A TU PROPIA DIRECCIÓN REGISTRADA EN RESEND
             to: ['roark.nahuelthiago@gmail.com'], // Reemplaza esto con tu email si no usas .env
