@@ -1,138 +1,58 @@
-.filterGroupWrapper {
-    width: 100%;
-    padding: var(--15px) 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.filterGroupTitle {
-    margin-bottom: var(--15px);
-    font-size: var(--h1-size);
-    font-weight: 500;
-    color: var(--primary-color-5);
-    text-align: center;
-}
-
-.burgerButton {
-    display: flex;
-    flex-direction: row;
-    background-color: var(--secondary-color-5, #f0c040);
-    color: var(--primary-color-5);
-    padding: var(--10px) var(--20px);
-    border: none;
-    font-size: var(--h1-size);
-    font-weight: var(--font-weight-bold);
-    cursor: pointer;
-    border-radius: var(--radius-md);
-    z-index: 1000;
-    align-self: center;
-    margin-bottom: var(--15px);
-}
-
-.filterGroupTitle {
-    display: none;
-}
-
-.filterContainer {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    flex-wrap: wrap;
-    background-color: var(--primary-color-2);
-    padding: var(--25px) var(--15px);
-    border-radius: var(--radius-l);
-    box-shadow: 0 6px 12px var(--transparent-black-03);
-}
-
-.filterContainer.show {
-    display: flex;
-}
-
 .filterButton {
-    background-color: var(--primary-color-5);
-    color: var(--secondary-color-1);
-    padding: var(--15px) var(--20px);
-    border-radius: var(--radius-l);
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    padding: 10px 12px;
+    border-radius: 11px;
     display: flex;
     align-items: center;
-    gap: var(--10px);
+    gap: 10px;
     cursor: pointer;
     justify-content: space-between;
-    transition: background-color var(--transition-normal);
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
     user-select: none;
-    border: none;
-    font-size: var(--text-base);
-    width: 100%; /*240px*/
+    border: 1px solid var(--border-subtle);
+    font-size: 13.5px;
+    font-weight: 600;
+    width: 100%;
     box-sizing: border-box;
-    margin-bottom: var(--15px);
+    margin: 0;
+    height: auto;
+    box-shadow: none;
 }
 
 .filterButton:hover {
-    background-color: var(--primary-color-4);
+    background-color: #ffffff;
+    border-color: var(--border-strong);
+    box-shadow: none;
 }
 
 .toggle {
-    width: var(--40px);
-    height: var(--20px);
-    background-color: var(--primary-color-2);
-    border-radius: 62rem; /*999px*/
+    width: 36px;
+    height: 20px;
+    background-color: #d1d5db;
+    border-radius: 999px;
     position: relative;
-    transition: background-color var(--transition-normal);
+    transition: background-color 200ms var(--ease-out-expo);
     flex-shrink: 0;
 }
 
 .toggleCircle {
-    width: var(--15px);
-    height: var(--15px);
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    background-color: var(--primary-color-3, var(--primary-color-4));
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
     position: absolute;
     top: 3px;
-    left: 2px;
-    transition:
-        left var(--transition-normal),
-        background-color var(--transition-normal);
+    left: 3px;
+    transition: transform 200ms var(--ease-out-expo), background-color 200ms ease;
+}
+
+.active {
+    background-color: var(--cadmium);
 }
 
 .active .toggleCircle {
-    left: 24px;
-    background-color: var(--secondary-color-5);
-}
-
-@media (min-width: 1024px) {
-    .burgerButton {
-        display: none;
-    }
-
-    .filterGroupTitle {
-        display: block;
-    }
-
-    .filterContainer {
-        display: flex;
-        flex-direction: row;
-        justify-content: flex-start;
-        gap: var(--20px);
-        flex-wrap: nowrap;
-        width: 100%;
-        background-color: transparent;
-        padding: 0;
-        border-radius: 0;
-        box-shadow: none;
-        align-items: flex-start;
-    }
-
-    .filterGroupWrapper {
-        width: 100vw;
-        padding-inline: var(--40px);
-        padding-bottom: 0;
-        color: #1976d2;
-    }
-
-    .filterButton {
-        min-width: fit-content;
-        width: 100%;
-        margin-left: 0;
-    }
+    transform: translateX(16px);
+    background-color: var(--ink-primary);
 }

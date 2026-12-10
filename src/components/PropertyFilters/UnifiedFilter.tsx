@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
+import { Car, RotateCcw } from "lucide-react";
 
 import { formatPropertyType } from "@/features/tandilprop/format";
 import type { PropertyCurrency, PropertyOperation } from "@/features/tandilprop/types";
-import FiltroToggle from "../FilterButtons/FilterButtons";
 import styles from "./filterPropAdmin.module.css";
 
 const MAX_PRICE_FILTER = 2_147_483_647;
@@ -19,8 +19,8 @@ const FALLBACK_PROPERTY_TYPES = [
 ];
 
 const OPERATION_OPTIONS: Array<{ label: string; value: PropertyOperation }> = [
-	{ label: "Quiero comprar", value: "venta" },
-	{ label: "Quiero alquilar", value: "alquiler" },
+	{ label: "Venta", value: "venta" },
+	{ label: "Alquiler", value: "alquiler" },
 ];
 
 const BEDROOM_OPTIONS: Array<{ label: string; value: string }> = [
@@ -56,8 +56,6 @@ const UnifiedFilter: React.FC<UnifiedFilterProps> = ({
 	const searchParams = useSearchParams();
 	const idPrefix = useId();
 
-	const [isOpen, setIsOpen] = useState(false);
-
 	const minValueParam = searchParams.get("minValue") || "";
 	const maxValueParam = searchParams.get("maxValue") || "";
 
@@ -81,7 +79,7 @@ const UnifiedFilter: React.FC<UnifiedFilterProps> = ({
 			? rawOperacion
 			: null;
 
-	const selectedTipo = searchParams.get("tipo")?.trim() || null;
+	const selectedTipo = searchParams.get("tipo")?.trim() || "";
 
 	const rawCurrency = searchParams.get("currency");
 	const selectedCurrency: PropertyCurrency | null =
@@ -92,6 +90,16 @@ const UnifiedFilter: React.FC<UnifiedFilterProps> = ({
 	const rawGarage = searchParams.get("garage")?.trim();
 	const hasGarage = rawGarage === "true" || rawGarage === "1";
 
+	const hasActiveFilters = Boolean(
+		selectedOperacion ||
+			selectedTipo ||
+			selectedCurrency ||
+			minValueInput ||
+			maxValueInput ||
+			selectedBedrooms ||
+			hasGarage
+	);
+
 	const replaceWithParams = (mutator: (params: URLSearchParams) => void) => {
 		const params = new URLSearchParams(searchParams.toString());
 		mutator(params);
@@ -100,9 +108,9 @@ const UnifiedFilter: React.FC<UnifiedFilterProps> = ({
 		router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
 	};
 
-	const handleOperationToggle = (value: PropertyOperation) => {
+	const handleOperationSelect = (value: PropertyOperation | null) => {
 		replaceWithParams((params) => {
-			if (params.get("operacion") === value) {
+			if (!value || params.get("operacion") === value) {
 				params.delete("operacion");
 			} else {
 				params.set("operacion", value);
@@ -110,9 +118,9 @@ const UnifiedFilter: React.FC<UnifiedFilterProps> = ({
 		});
 	};
 
-	const handleTipoToggle = (tipo: string) => {
+	const handleTipoChange = (tipo: string) => {
 		replaceWithParams((params) => {
-			if (params.get("tipo") === tipo) {
+			if (!tipo) {
 				params.delete("tipo");
 			} else {
 				params.set("tipo", tipo);
@@ -220,15 +228,6 @@ const UnifiedFilter: React.FC<UnifiedFilterProps> = ({
 	};
 
 	useEffect(() => {
-		if (!isOpen) return;
-		const prev = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-		return () => {
-			document.body.style.overflow = prev;
-		};
-	}, [isOpen]);
-
-	useEffect(() => {
 		setMinValueInput(normalizeDigitsParam(minValueParam));
 	}, [minValueParam]);
 
@@ -236,67 +235,103 @@ const UnifiedFilter: React.FC<UnifiedFilterProps> = ({
 		setMaxValueInput(normalizeDigitsParam(maxValueParam));
 	}, [maxValueParam]);
 
+	const tipoId = `${idPrefix}-tipo`;
+	const minInputId = `${idPrefix}-minValue`;
+	const maxInputId = `${idPrefix}-maxValue`;
 	const currencySuffix = selectedCurrency ? ` (${selectedCurrency})` : "";
 
-	const renderFilterSections = (scope: string) => {
-		const minInputId = `${idPrefix}-${scope}-minValue`;
-		const maxInputId = `${idPrefix}-${scope}-maxValue`;
-
-		return (
-			<>
-				<div className={styles.section}>
-					<h4 className={styles.sectionTitle}>Operación</h4>
-					<div className={styles.toggles}>
-						{OPERATION_OPTIONS.map((option) => (
-							<FiltroToggle
-								key={option.value}
-								label={option.label}
-								isActive={selectedOperacion === option.value}
-								onToggle={() => handleOperationToggle(option.value)}
-							/>
-						))}
-					</div>
+	return (
+		<div
+			className={inDrawer ? styles.drawerLayout : styles.topBar}
+			role="region"
+			aria-label="Filtros de propiedades"
+		>
+			{/* Operación */}
+			<div className={styles.group}>
+				<span className={styles.label}>Operación</span>
+				<div className={styles.segmented} role="group" aria-label="Operación">
+					<button
+						type="button"
+						className={`${styles.segBtn} ${
+							selectedOperacion === null ? styles.segBtnActive : ""
+						}`}
+						aria-pressed={selectedOperacion === null}
+						onClick={() => handleOperationSelect(null)}
+					>
+						Todas
+					</button>
+					{OPERATION_OPTIONS.map((opt) => {
+						const active = selectedOperacion === opt.value;
+						return (
+							<button
+								key={opt.value}
+								type="button"
+								className={`${styles.segBtn} ${
+									active ? styles.segBtnActive : ""
+								}`}
+								aria-pressed={active}
+								onClick={() => handleOperationSelect(opt.value)}
+							>
+								{opt.label}
+							</button>
+						);
+					})}
 				</div>
+			</div>
 
-				<div className={styles.section}>
-					<h4 className={styles.sectionTitle}>Tipo de inmueble</h4>
-					<div className={styles.toggles}>
-						{effectivePropertyTypes.map((tipo) => (
-							<FiltroToggle
-								key={tipo}
-								label={formatPropertyType(tipo)}
-								isActive={selectedTipo === tipo}
-								onToggle={() => handleTipoToggle(tipo)}
-							/>
-						))}
+			{/* Tipo */}
+			<div className={styles.group}>
+				<label htmlFor={tipoId} className={styles.label}>
+					Tipo de inmueble
+				</label>
+				<select
+					id={tipoId}
+					className={styles.select}
+					value={selectedTipo}
+					onChange={(e) => handleTipoChange(e.target.value)}
+				>
+					<option value="">Todos los tipos</option>
+					{effectivePropertyTypes.map((tipo) => (
+						<option key={tipo} value={tipo}>
+							{formatPropertyType(tipo)}
+						</option>
+					))}
+				</select>
+			</div>
+
+			{/* Moneda + Precio mínimo y máximo */}
+			<div className={`${styles.group} ${styles.priceGroup}`}>
+				<span className={styles.label}>{`Precio${currencySuffix}`}</span>
+				<div className={styles.priceControls}>
+					<div className={styles.currencyToggle} role="group" aria-label="Moneda">
+						<button
+							type="button"
+							className={`${styles.currBtn} ${
+								selectedCurrency === "USD" ? styles.currBtnActive : ""
+							}`}
+							aria-pressed={selectedCurrency === "USD"}
+							onClick={() => handleCurrencyToggle("USD")}
+						>
+							USD
+						</button>
+						<button
+							type="button"
+							className={`${styles.currBtn} ${
+								selectedCurrency === "ARS" ? styles.currBtnActive : ""
+							}`}
+							aria-pressed={selectedCurrency === "ARS"}
+							onClick={() => handleCurrencyToggle("ARS")}
+						>
+							ARS
+						</button>
 					</div>
-				</div>
 
-				<div className={styles.section}>
-					<h4 className={styles.sectionTitle}>Moneda</h4>
-					<div className={styles.togglesRow}>
-						<FiltroToggle
-							label="USD"
-							isActive={selectedCurrency === "USD"}
-							onToggle={() => handleCurrencyToggle("USD")}
-						/>
-						<FiltroToggle
-							label="ARS"
-							isActive={selectedCurrency === "ARS"}
-							onToggle={() => handleCurrencyToggle("ARS")}
-						/>
-					</div>
-				</div>
-
-				<div className={styles.section}>
-					<label htmlFor={minInputId} className={styles.sectionTitle}>
-						{`Valor mínimo${currencySuffix}`}
-					</label>
 					<input
 						id={minInputId}
 						type="text"
 						className={styles.input}
-						placeholder="Ej: 50.000"
+						placeholder="Mín."
+						aria-label={`Precio mínimo${currencySuffix}`}
 						value={formatWithThousands(minValueInput)}
 						inputMode="numeric"
 						pattern="[0-9]*"
@@ -305,17 +340,15 @@ const UnifiedFilter: React.FC<UnifiedFilterProps> = ({
 							handlePriceInputChange(e.target.value, "minValue")
 						}
 					/>
-				</div>
-
-				<div className={styles.section}>
-					<label htmlFor={maxInputId} className={styles.sectionTitle}>
-						{`Valor máximo${currencySuffix}`}
-					</label>
+					<span className={styles.rangeDash} aria-hidden="true">
+						–
+					</span>
 					<input
 						id={maxInputId}
 						type="text"
 						className={styles.input}
-						placeholder="Ej: 120.000"
+						placeholder="Máx."
+						aria-label={`Precio máximo${currencySuffix}`}
 						value={formatWithThousands(maxValueInput)}
 						inputMode="numeric"
 						pattern="[0-9]*"
@@ -325,135 +358,61 @@ const UnifiedFilter: React.FC<UnifiedFilterProps> = ({
 						}
 					/>
 				</div>
-
-				<div className={styles.section}>
-					<h4 className={styles.sectionTitle}>Dormitorios</h4>
-					<div className={styles.chipsRow}>
-						{BEDROOM_OPTIONS.map((option) => {
-							const isActive = selectedBedrooms === option.value;
-							return (
-								<button
-									key={option.value}
-									type="button"
-									aria-pressed={isActive}
-									className={`${styles.chipBtn} ${
-										isActive ? styles.chipBtnActive : ""
-									}`}
-									onClick={() => handleBedroomsToggle(option.value)}
-								>
-									{option.label}
-								</button>
-							);
-						})}
-					</div>
-				</div>
-
-				<div className={styles.section}>
-					<h4 className={styles.sectionTitle}>Cochera</h4>
-					<div className={styles.toggles}>
-						<FiltroToggle
-							label="Con cochera"
-							isActive={hasGarage}
-							onToggle={handleGarageToggle}
-						/>
-					</div>
-				</div>
-			</>
-		);
-	};
-
-	if (inDrawer) {
-		return (
-			<div className={styles.inDrawerPanel} aria-label="Filtros de propiedades">
-				<div className={styles.panelHeader}>
-					<h3 className={styles.panelTitle}>Filtros</h3>
-					<button
-						className={styles.clearBtnInline}
-						onClick={clearAll}
-						type="button"
-					>
-						Limpiar
-					</button>
-				</div>
-
-				{renderFilterSections("drawer")}
 			</div>
-		);
-	}
 
-	return (
-		<aside className={styles.sidebar} aria-label="Filtros de propiedades">
-			<div className={styles.mobileBar}>
+			{/* Dormitorios */}
+			<div className={styles.group}>
+				<span className={styles.label}>Dormitorios</span>
+				<div className={styles.segmented} role="group" aria-label="Dormitorios">
+					{BEDROOM_OPTIONS.map((option) => {
+						const active = selectedBedrooms === option.value;
+						return (
+							<button
+								key={option.value}
+								type="button"
+								aria-pressed={active}
+								className={`${styles.segBtn} ${styles.bedBtn} ${
+									active ? styles.segBtnActive : ""
+								}`}
+								onClick={() => handleBedroomsToggle(option.value)}
+							>
+								{option.label}
+							</button>
+						);
+					})}
+				</div>
+			</div>
+
+			{/* Cochera */}
+			<div className={styles.group}>
+				<span className={styles.label}>Cochera</span>
 				<button
-					className={styles.openBtn}
-					onClick={() => setIsOpen(true)}
 					type="button"
+					aria-pressed={hasGarage}
+					className={`${styles.togglePill} ${
+						hasGarage ? styles.togglePillActive : ""
+					}`}
+					onClick={handleGarageToggle}
 				>
-					Filtrar
-				</button>
-				<button className={styles.clearBtn} onClick={clearAll} type="button">
-					Limpiar
+					<Car size={15} />
+					<span>Con cochera</span>
 				</button>
 			</div>
 
-			<div className={styles.desktopPanel}>
-				<div className={styles.panelHeader}>
-					<h3 className={styles.panelTitle}>Filtros</h3>
-					<button
-						className={styles.clearBtnInline}
-						onClick={clearAll}
-						type="button"
-					>
-						Limpiar
-					</button>
-				</div>
-
-				{renderFilterSections("desktop")}
-			</div>
-
-			{isOpen && (
-				<div
-					className={styles.overlay}
-					role="dialog"
-					aria-modal="true"
-					aria-label="Filtros"
-					onClick={() => setIsOpen(false)}
+			{/* Limpiar */}
+			<div className={styles.actionsGroup}>
+				<button
+					type="button"
+					className={styles.clearBtn}
+					onClick={clearAll}
+					disabled={!hasActiveFilters}
+					title="Limpiar filtros"
 				>
-					<div className={styles.drawer} onClick={(e) => e.stopPropagation()}>
-						<div className={styles.drawerHeader}>
-							<h3 className={styles.panelTitle}>Filtros</h3>
-							<button
-								className={styles.closeBtn}
-								onClick={() => setIsOpen(false)}
-								aria-label="Cerrar"
-								type="button"
-							>
-								x
-							</button>
-						</div>
-
-						{renderFilterSections("mobile")}
-
-						<div className={styles.drawerFooter}>
-							<button
-								className={styles.clearBtn}
-								onClick={clearAll}
-								type="button"
-							>
-								Limpiar
-							</button>
-							<button
-								className={styles.applyBtn}
-								onClick={() => setIsOpen(false)}
-								type="button"
-							>
-								Ver resultados
-							</button>
-						</div>
-					</div>
-				</div>
-			)}
-		</aside>
+					<RotateCcw size={14} />
+					<span>Limpiar</span>
+				</button>
+			</div>
+		</div>
 	);
 };
 

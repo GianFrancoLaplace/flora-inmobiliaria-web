@@ -2,7 +2,7 @@
 	display: flex;
 	justify-content: center;
 	width: 100%;
-	padding: 18px 0 8px;
+	padding: 24px 0 8px;
 }
 
 .bar {
@@ -12,10 +12,10 @@
 	justify-content: center;
 	gap: 6px;
 	padding: 8px 10px;
-	border-radius: 16px;
-	background: rgba(20, 20, 22, 0.94);
-	border: 1px solid rgba(255, 255, 255, 0.12);
-	box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+	border-radius: 999px;
+	background: #ffffff;
+	border: 1px solid var(--border-subtle);
+	box-shadow: 0 8px 24px rgba(26, 28, 30, 0.06);
 }
 
 .item {
@@ -25,51 +25,55 @@
 	min-width: 38px;
 	height: 38px;
 	padding: 0 12px;
-	border-radius: 10px;
-	border: 1px solid rgba(255, 255, 255, 0.12);
-	background: rgba(255, 255, 255, 0.06);
-	color: #f5f5f5;
+	border-radius: 999px;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--ink-secondary);
 	font-size: 13.5px;
 	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 	text-decoration: none;
 	user-select: none;
 	transition:
-		background-color 150ms ease,
-		border-color 150ms ease,
-		color 150ms ease,
-		transform 150ms ease;
+		background-color 180ms ease,
+		border-color 180ms ease,
+		color 180ms ease,
+		transform 180ms var(--ease-out-expo);
 }
 
 .navItem {
-	padding: 0 14px;
+	padding: 0 16px;
+	color: var(--ink-primary);
 }
 
 .link:hover {
-	background: rgba(255, 255, 255, 0.13);
-	border-color: rgba(255, 220, 43, 0.45);
+	background: var(--surface-canvas);
+	border-color: var(--border-subtle);
+	color: var(--ink-primary);
 	transform: translateY(-1px);
 }
 
 .link:focus-visible {
-	outline: 2px solid var(--secondary-color-5, #ffdc2b);
+	outline: 2px solid var(--cadmium);
 	outline-offset: 2px;
 }
 
 .active {
-	background: var(--secondary-color-5, #ffdc2b);
-	border-color: var(--secondary-color-5, #ffdc2b);
-	color: var(--almost-black, #111111);
+	background: var(--cadmium);
+	border-color: var(--cadmium);
+	color: var(--ink-primary);
 	font-weight: 800;
+	box-shadow: 0 4px 12px rgba(245, 196, 0, 0.30);
 }
 
 .active:hover {
-	background: var(--secondary-color-4, #fada4d);
-	border-color: var(--secondary-color-4, #fada4d);
+	background: var(--cadmium-deep);
+	border-color: var(--cadmium-deep);
 	transform: none;
 }
 
 .disabled {
-	opacity: 0.38;
+	opacity: 0.36;
 	cursor: not-allowed;
 	pointer-events: none;
 }
@@ -81,7 +85,7 @@
 	min-width: 28px;
 	height: 38px;
 	padding: 0 4px;
-	color: rgba(255, 255, 255, 0.65);
+	color: var(--ink-muted);
 	font-size: 14px;
 	font-weight: 600;
 	user-select: none;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import styles from "./propertiesstyles.module.css";
 
 import Pagination from "@/components/Pagination/Pagination";
@@ -62,37 +63,27 @@ export default function PropertiesClient({
 							className={styles.mobileFilterBtn}
 							onClick={() => setIsDrawerOpen(true)}
 						>
-							Filtros
+							<SlidersHorizontal size={15} />
+							<span>Filtros</span>
 						</button>
+					</div>
+
+					{/* Barra superior horizontal de filtros (desktop) */}
+					<div className={styles.filterBarDesktop}>
+						<UnifiedFilter propertyTypes={types} />
 					</div>
 				</div>
 			</header>
 
 			<div className={styles.container}>
-				<div className={styles.layout}>
-					<aside className={styles.sidebar}>
-						<div className={styles.sidebarSticky}>
-							<div className={styles.sidebarCard}>
-								<div className={styles.sidebarHeader}>
-									<h2 className={styles.sidebarTitle}>Filtrar</h2>
-									<p className={styles.sidebarHint}>
-										Se aplica automáticamente.
-									</p>
-								</div>
-								<UnifiedFilter propertyTypes={types} />
-							</div>
-						</div>
-					</aside>
+				<section className={styles.main}>
+					<div className={styles.toolbar}>
+						<div className={styles.resultHint}>{resultsText}</div>
+					</div>
 
-					<section className={styles.main}>
-						<div className={styles.toolbar}>
-							<div className={styles.resultHint}>{resultsText}</div>
-						</div>
-
-						<SmallCardsGrid properties={items} />
-						<Pagination pagination={pagination} />
-					</section>
-				</div>
+					<SmallCardsGrid properties={items} />
+					<Pagination pagination={pagination} />
+				</section>
 			</div>
 
 			{isDrawerOpen && (
@@ -107,11 +98,11 @@ export default function PropertiesClient({
 						className={styles.drawerPanel}
 						onClick={(e) => e.stopPropagation()}
 					>
-						<div className={styles.drawerTop} style={{ color: "#f5f5f5" }}>
+						<div className={styles.drawerTop}>
 							<div>
 								<h2 className={styles.drawerTitle}>Filtros</h2>
 								<p className={styles.drawerHint}>
-									Se aplica automáticamente.
+									Se aplican automáticamente.
 								</p>
 							</div>
 
@@ -127,6 +118,16 @@ export default function PropertiesClient({
 
 						<div className={styles.drawerBody}>
 							<UnifiedFilter propertyTypes={types} inDrawer />
+						</div>
+
+						<div className={styles.drawerFooter}>
+							<button
+								type="button"
+								className={styles.drawerApplyBtn}
+								onClick={() => setIsDrawerOpen(false)}
+							>
+								Ver resultados
+							</button>
 						</div>
 					</div>
 				</div>

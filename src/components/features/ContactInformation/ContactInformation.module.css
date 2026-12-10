@@ -1,47 +1,47 @@
-/* Barra superior */
+/* Barra superior de contacto */
 .strip {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    height: 38px;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(6px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    z-index: 1;
+    height: 36px;
+    background: #222529;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     display: flex;
     align-items: center;
     overflow: hidden;
 }
 
-/* Contenedor del marquee */
 .marquee {
     width: 100%;
     overflow: hidden;
 }
 
-/* Pista animada */
 .track {
     display: inline-flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     white-space: nowrap;
     padding-left: 100%;
-    animation: scroll 22s linear infinite;
+    animation: scroll 28s linear infinite;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.75);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.78);
 }
 
-/* Separador */
+.track:hover {
+    animation-play-state: paused;
+}
+
 .sep {
-    opacity: 0.4;
+    color: var(--cadmium);
+    opacity: 0.9;
 }
 
-/* Hover elegante */
 .track span:hover {
-    color: rgba(255, 214, 0, 0.9);
+    color: #ffffff;
     cursor: default;
 }
 
-/* Animación */
 @keyframes scroll {
     from {
         transform: translateX(0);
@@ -51,14 +51,13 @@
     }
 }
 
-/* Mobile tweak */
 @media (max-width: 480px) {
     .strip {
-        height: 42px;
+        height: 38px;
     }
 
     .track {
         font-size: 11px;
-        animation-duration: 26s;
+        animation-duration: 30s;
     }
 }

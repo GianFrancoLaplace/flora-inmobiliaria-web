@@ -20,8 +20,6 @@ export default function PropertiesError({
 		<main
 			className={styles.page}
 			style={{
-				background: "#0f0f10",
-				color: "#f5f5f5",
 				display: "flex",
 				alignItems: "center",
 			}}
@@ -32,11 +30,12 @@ export default function PropertiesError({
 					style={{
 						maxWidth: 520,
 						margin: "48px auto",
-						padding: "32px 24px",
+						padding: "36px 28px",
 						borderRadius: 18,
-						background: "rgba(255, 255, 255, 0.04)",
-						border: "1px solid rgba(255, 220, 43, 0.28)",
-						boxShadow: "0 18px 42px rgba(0, 0, 0, 0.35)",
+						background: "#ffffff",
+						border: "1px solid #e5e7eb",
+						borderTop: "4px solid #f5c400",
+						boxShadow: "0 14px 36px rgba(26, 28, 30, 0.08)",
 						textAlign: "center",
 					}}
 				>
@@ -50,9 +49,8 @@ export default function PropertiesError({
 							display: "flex",
 							alignItems: "center",
 							justifyContent: "center",
-							background: "rgba(255, 220, 43, 0.14)",
-							border: "1px solid rgba(255, 220, 43, 0.4)",
-							color: "var(--secondary-color-5, #ffdc2b)",
+							background: "rgba(245, 196, 0, 0.16)",
+							color: "#1a1c1e",
 							fontSize: 22,
 							fontWeight: 800,
 						}}
@@ -63,10 +61,11 @@ export default function PropertiesError({
 					<h1
 						style={{
 							margin: 0,
-							fontSize: 22,
-							fontWeight: 700,
-							letterSpacing: "-0.01em",
-							color: "#f5f5f5",
+							fontFamily: "var(--display-font)",
+							fontSize: 24,
+							fontWeight: 400,
+							letterSpacing: "-0.015em",
+							color: "#1a1c1e",
 						}}
 					>
 						No pudimos cargar las propiedades
@@ -76,8 +75,8 @@ export default function PropertiesError({
 						style={{
 							margin: "10px 0 24px",
 							fontSize: 14.5,
-							lineHeight: 1.55,
-							color: "rgba(245, 245, 245, 0.76)",
+							lineHeight: 1.6,
+							color: "#6b7280",
 						}}
 					>
 						Ocurrió un inconveniente al consultar el listado de propiedades.
@@ -90,14 +89,14 @@ export default function PropertiesError({
 						style={{
 							margin: "0 auto",
 							height: 44,
-							padding: "0 24px",
+							padding: "0 26px",
 							borderRadius: 999,
-							border: "1px solid rgba(255, 220, 43, 0.55)",
-							background: "var(--secondary-color-5, #ffdc2b)",
-							color: "var(--almost-black, #111111)",
+							border: "1px solid #f5c400",
+							background: "#f5c400",
+							color: "#1a1c1e",
 							fontSize: 14.5,
 							fontWeight: 700,
-							boxShadow: "0 8px 20px rgba(0, 0, 0, 0.28)",
+							boxShadow: "0 8px 20px rgba(245, 196, 0, 0.28)",
 							cursor: "pointer",
 						}}
 					>

@@ -1,34 +1,28 @@
-/* Wrapper: permite que las flechas se salgan */
 .carousel {
     position: relative;
     width: 100%;
-    overflow: visible;      /* 👈 flechas afuera */
+    overflow: visible;
     touch-action: pan-y;
 }
 
-/* Frame: recorta contenido con borde/redondeo */
 .frame {
     position: relative;
     width: 100%;
     height: 22rem;
-    overflow: hidden;       /* 👈 solo recorta imagen/overlay */
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    background: rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+    border-radius: 18px;
+    background: #1a1c1e;
 }
 
-/* Imagen completa (sin recorte) */
 .image {
-    object-fit: contain;         /* 👈 completa, sin zoom */
-    background: rgba(0, 0, 0, 0.18); /* bandas elegantes si hay */
+    object-fit: contain;
+    background: #1a1c1e;
     opacity: 0;
-    transform: none;             /* 👈 NO zoom */
-    transition: opacity 250ms ease;
+    transition: opacity 320ms var(--ease-out-expo);
 }
 
 .imageActive {
     opacity: 1;
-    transform: none;
 }
 
 /* Skeleton */
@@ -36,10 +30,10 @@
     position: absolute;
     inset: 0;
     background: linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0.03),
-            rgba(255, 255, 255, 0.08),
-            rgba(255, 255, 255, 0.03)
+        90deg,
+        rgba(255, 255, 255, 0.04),
+        rgba(255, 255, 255, 0.11),
+        rgba(255, 255, 255, 0.04)
     );
     background-size: 200% 100%;
     animation: shimmer 1.2s infinite;
@@ -48,7 +42,7 @@
 
 .skeletonHidden {
     opacity: 0;
-    transition: opacity 200ms ease;
+    transition: opacity 220ms ease;
     pointer-events: none;
 }
 
@@ -57,28 +51,28 @@
     100% { background-position: -200% 0; }
 }
 
-/* Overlay suave (no ensucia tanto con contain) */
 .overlay {
     position: absolute;
     inset: 0;
     background:
-            linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0) 40%),
-            linear-gradient(0deg, rgba(0,0,0,0.22), rgba(0,0,0,0) 45%);
+        linear-gradient(180deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 35%),
+        linear-gradient(0deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 38%);
     z-index: 2;
     pointer-events: none;
 }
 
-/* Controles: centrados vertical y “afuera” */
+/* Controls */
 .controls {
     position: absolute;
     inset: 0;
+    padding: 0 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     z-index: 4;
-    pointer-events: none;     /* solo botones clickeables */
-    opacity: 0;
-    transition: opacity 180ms ease;
+    pointer-events: none;
+    opacity: 0.9;
+    transition: opacity 200ms ease;
 }
 
 .carousel:hover .controls {
@@ -87,30 +81,28 @@
 
 .navBtn {
     pointer-events: auto;
+    margin: 0;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     width: 44px;
     height: 44px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(20, 20, 20, 0.55);
-    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(26, 28, 30, 0.72);
+    backdrop-filter: blur(8px);
     display: grid;
     place-items: center;
     cursor: pointer;
-    transition: transform 120ms ease, background 120ms ease;
+    transition: transform 180ms var(--ease-out-expo), background 180ms ease, border-color 180ms ease;
 }
-
-/* 👇 “sobre el límite” */
-.navBtn:first-child { transform: translateX(-18px); }
-.navBtn:last-child  { transform: translateX(18px); }
 
 .navBtn:hover {
-    background: rgba(20, 20, 20, 0.7);
+    background: var(--cadmium);
+    border-color: var(--cadmium);
+    transform: scale(1.06);
 }
-.navBtn:first-child:hover { transform: translateX(-18px) translateY(-1px); }
-.navBtn:last-child:hover  { transform: translateX(18px) translateY(-1px); }
 
 .navBtn:focus-visible {
-    outline: 2px solid rgba(255, 214, 0, 0.85);
+    outline: 2px solid var(--cadmium);
     outline-offset: 2px;
 }
 
@@ -118,42 +110,52 @@
 .dots {
     position: absolute;
     left: 50%;
-    bottom: 10px;
+    bottom: 14px;
     transform: translateX(-50%);
     display: flex;
     gap: 8px;
     z-index: 5;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(26, 28, 30, 0.52);
+    backdrop-filter: blur(6px);
 }
 
 .dot {
+    margin: 0;
+    box-shadow: none;
     width: 8px;
     height: 8px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.18);
+    border: none;
+    background: rgba(255, 255, 255, 0.42);
     cursor: pointer;
     padding: 0;
+    transition: width 220ms var(--ease-out-expo), background 180ms ease;
 }
 
 .dotActive {
-    background: rgba(255, 214, 0, 0.9);
-    border-color: rgba(255, 214, 0, 0.9);
+    width: 22px;
+    background: var(--cadmium);
 }
 
 /* Counter */
 .counter {
     position: absolute;
-    right: 10px;
-    bottom: 10px;
+    right: 14px;
+    bottom: 14px;
     z-index: 5;
     font-size: 12px;
-    padding: 6px 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+    padding: 6px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(20, 20, 20, 0.55);
-    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(26, 28, 30, 0.72);
+    backdrop-filter: blur(8px);
 }
 
 @media (min-width: 768px) {
-    .frame { height: 37.5rem; }
+    .frame { height: 35rem; }
 }

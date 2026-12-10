@@ -7,18 +7,14 @@ import type {
 } from "./types";
 
 const DEFAULT_API_URL = "https://www.tandilprop.com.ar";
+const DEFAULT_INMOBILIARIA_SLUG = "flora-cordeiro-negocios-inmobiliarios-23";
 const REVALIDATE_SECONDS = 300;
 
 function getApiConfig(): { baseUrl: string; slug: string } {
   const rawBaseUrl = process.env.TANDILPROP_API_URL?.trim() || DEFAULT_API_URL;
   const baseUrl = rawBaseUrl.replace(/\/+$/, "");
-  const slug = process.env.INMOBILIARIA_SLUG?.trim();
-
-  if (!slug) {
-    throw new Error(
-      "Missing required environment variable INMOBILIARIA_SLUG for TandilProp API."
-    );
-  }
+  const slug =
+    process.env.INMOBILIARIA_SLUG?.trim() || DEFAULT_INMOBILIARIA_SLUG;
 
   return { baseUrl, slug };
 }

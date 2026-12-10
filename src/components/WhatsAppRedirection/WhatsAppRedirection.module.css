@@ -1,14 +1,20 @@
-/*WhatsApp Redirection*/
+/* WhatsApp Redirection */
 .wpButton {
     position: fixed;
     z-index: 1000;
 
-    bottom: 60px;
-    right: 60px;
-    width: 60px;
-    height: 60px;
+    bottom: 28px;
+    right: 28px;
+    width: 58px;
+    height: 58px;
 
     background-color: transparent;
-
     cursor: pointer;
+    filter: drop-shadow(0 10px 22px rgba(26, 28, 30, 0.25));
+    transition: transform 240ms var(--ease-out-expo), filter 240ms ease;
+}
+
+.wpButton:hover {
+    transform: translateY(-4px) scale(1.06);
+    filter: drop-shadow(0 16px 28px rgba(26, 28, 30, 0.34));
 }
